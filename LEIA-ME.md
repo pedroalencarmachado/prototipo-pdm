@@ -695,6 +695,25 @@ precisa ter conta Cloudflare nem Google.
 **Documentação:** [aplicação self-hosted](https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-public-app/)
 · [Access no domínio pages.dev](https://developers.cloudflare.com/pages/platform/known-issues/)
 
+### Pausar os links sem excluir o projeto
+
+O Cloudflare Pages **não tem botão de pausar**. Para tirar um link do ar sem perder o projeto, o
+endereço nem o histórico de deploys, publique a página de manutenção que está em **`manutencao/`**
+(`index.html`, mais o `_headers` com `noindex` e o `_redirects` que manda qualquer rota para ela).
+A mesma pasta serve aos dois projetos — muda só o `--project-name`:
+
+```powershell
+cd $env:TEMP; npx --yes wrangler pages deploy "C:\dev\prototipo-pdm\manutencao" --project-name=prototipo-portalpdm --branch=production
+cd $env:TEMP; npx --yes wrangler pages deploy "C:\dev\prototipo-pdm\manutencao" --project-name=prototipo-portalpdm-gestao --branch=production
+```
+
+Para voltar ao normal, republique as pastas de sempre (`deploy/` e `deploy-gestao/`) ou use
+**Rollback** no deployment anterior, pelo painel. Os dois projetos são independentes: dá para pausar
+só um.
+
+A página diz, com todas as letras, que **o Programa Pé-de-Meia não foi afetado** — quem cair nela por
+um link antigo não pode achar que o Portal oficial saiu do ar.
+
 ---
 
 ## 12. Pendências

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Protótipo pausado — Pé-de-Meia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Raleway:wght@700;800&display=swap">
+<style>
+:root{
+  --blue:#1351B4; --blue-dark:#0C326F; --blue-soft:#E8EFFA; --blue-line:#C5D4EB;
+  --new:#6C2EB9; --ink:#16202E; --ink-2:#48566B; --ink-3:#71809A;
+  --line:#DCE3ED; --line-2:#EDF1F7; --surface:#FFFFFF; --ground:#F1F4F9;
+  --font-ui:"Public Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display:"Raleway", "Public Sans", -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; background:var(--ground); color:var(--ink);
+  font-family:var(--font-ui); font-size:15px; line-height:1.6;
+  display:flex; flex-direction:column; -webkit-font-smoothing:antialiased;
+}
+.proto-bar{
+  background:var(--ink); color:#fff; display:flex; align-items:center; gap:12px;
+  flex-wrap:wrap; padding:7px 24px; font-size:12px;
+}
+.proto-bar strong{
+  font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+  background:var(--new); padding:2px 7px; border-radius:3px; font-size:11px;
+}
+.proto-bar .msg{color:#C3CCDA}
+main{flex:1; display:grid; place-items:center; padding:48px 16px}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:8px;
+  box-shadow:0 1px 2px rgba(22,32,46,.06), 0 4px 14px rgba(22,32,46,.05);
+  max-width:620px; width:100%; padding:40px 40px 34px;
+}
+.brand{
+  font-family:var(--font-display); font-weight:800; font-size:19px;
+  letter-spacing:.06em; color:var(--blue-dark); margin-bottom:28px;
+}
+.ico{
+  width:46px; height:46px; border-radius:50%; background:var(--blue-soft);
+  color:var(--blue); display:grid; place-items:center; font-size:22px; margin-bottom:18px;
+}
+h1{
+  font-family:var(--font-display); font-weight:700; font-size:25px;
+  margin:0 0 12px; letter-spacing:-.01em; text-wrap:balance;
+}
+p{margin:0 0 14px; color:var(--ink-2); max-width:56ch}
+p:last-of-type{margin-bottom:0}
+.aviso{
+  margin-top:26px; background:var(--blue-soft); border:1px solid var(--blue-line);
+  border-radius:6px; padding:14px 16px; font-size:13.5px; color:var(--ink-2);
+}
+.aviso b{color:var(--blue-dark)}
+.aviso a{color:var(--blue); font-weight:600}
+footer{
+  padding:20px 24px 28px; text-align:center; color:var(--ink-3); font-size:12.5px;
+}
+@media (max-width:560px){
+  .card{padding:28px 22px 24px}
+  h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <strong>Protótipo</strong>
+  <span class="msg">Proposta de evolução do Portal do Usuário · dados ilustrativos · não é o portal oficial</span>
+</div>
+
+<main>
+  <div class="card">
+    <div class="brand">PÉ·DE·MEIA</div>
+    <div class="ico" aria-hidden="true">⏸</div>
+    <h1>Esta demonstração está pausada</h1>
+    <p>O protótipo que ficava neste endereço foi tirado do ar temporariamente. Ele volta quando a
+    próxima rodada de validação começar.</p>
+    <p>Nada aqui era um sistema em funcionamento: era uma <b>proposta de evolução de tela</b>, montada
+    com dados fictícios para conversas com o MEC e com as redes de ensino.</p>
+
+    <div class="aviso">
+      <b>O Programa Pé-de-Meia não foi afetado.</b> Esta página não tem relação com o Portal do
+      Usuário nem com qualquer serviço oficial — os atendimentos e consultas seguem normalmente pelos
+      canais do Ministério da Educação.
+    </div>
+
+    <div class="aviso" style="background:#F7F9FC; border-color:var(--line-2)">
+      Recebeu este endereço para uma entrevista ou apresentação? Fale com quem enviou o link para
+      saber quando a demonstração volta.
+    </div>
+  </div>
+</main>
+
+<footer>Página temporária · nenhum dado é coletado aqui</footer>
+
+</body>
+</html>
