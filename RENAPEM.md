@@ -51,6 +51,18 @@ zero e o que ninguém leu.
 | Listas | Coluna NIS (utilidade 1,5 de 5 nos testes) | **Código do estudante** no lugar; o NIS volta quando o recorte inclui 2024 e continua aceito na busca (item 10) |
 | Comparar | — | Mantido, sem o selo "novo" (item 13) |
 
+**Segunda rodada (01/12), nas telas de janela de processamento:**
+
+| Tela | Saiu | Ficou |
+|---|---|---|
+| Lista de janelas | A faixa roxa de chamada do "Comparar" (a aba ao lado já tem ícone e destaque) e a coluna "Matrículas processadas", que repete o mesmo número em toda janela do ciclo | Cards de 3 blocos: mês e situação, ciclos afetados, parcelas e valor |
+| Lista de janelas | A frase do calendário operacional | Só o (i) e o link "Calendário operacional ↗" (item 18) |
+| Detalhe | A faixa do calendário, "Modalidade" e "Rede" do cabeçalho (a modalidade está nas abas, a rede no perfil) | Ciclos afetados, matrículas processadas e parcelas liberadas |
+| Detalhe | O parágrafo que explicava "matrículas processadas" e "situação alterada" | A mesma explicação, em (i) no título de cada coluna (item 04) |
+| Detalhe | Duas colunas separadas para "passaram" e "deixaram de ser elegíveis", e o segundo botão de cada linha | Tabela de 6 colunas (eram 8), com ↑ e ↓ na mesma célula e um botão por ciclo |
+| Detalhe | Matrícula, unidade de ensino e as duas colunas de situação na lista de alteradas | 5 colunas (eram 8): estudante, ciclo, a mudança "de → para" numa célula, motivo e 👁 |
+| Detalhe | Os dois parágrafos do aviso de ciclos anteriores | Uma linha, com o resto dentro do "Por que isso acontece?" (item 05) |
+
 ## 4. O que entrou de novo
 
 - **Item 10 — busca por código do estudante.** O campo passa a dizer "CPF, nome, matrícula ou código
@@ -81,7 +93,7 @@ município na frequência para o recorte ter o que mostrar.
 
 ## 6. Conferência (01/12/2026, no navegador)
 
-438 telas percorridas — 6 telas × janela × ciclo × modalidade, os 3 assuntos do painel, os 6 detalhes de
+465 telas percorridas — 6 telas × janela × ciclo × modalidade, os 3 assuntos do painel, os 6 detalhes de
 janela e o 👁 de todos os estudantes — sem erro de JavaScript, sem "NaN", sem resto dos textos removidos
 e sem tabela rolando na horizontal em 1366 px. Os cartões de matrícula fecham (rede = elegível +
 pendência + indefinida + não elegível) em todos os recortes.

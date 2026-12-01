@@ -248,6 +248,9 @@ td.r,th.r{text-align:right}
   display:grid; grid-template-columns:200px 1fr 210px 230px; gap:22px;
   padding:18px 20px; align-items:center; text-align:left; width:100%; font:inherit; cursor:pointer;
 }
+.window-card.enxuto{grid-template-columns:190px 1fr 250px; padding:15px 20px}
+.window-card .ir{color:var(--blue); font-size:13px; font-weight:600; text-align:right}
+.cal-link{padding:8px 14px; font-size:12.5px}
 .window-card:hover{border-color:var(--blue-line); border-left-color:var(--new); box-shadow:var(--shadow)}
 .window-card.hot{border-left-color:var(--new)}
 .wc-date .day{font-size:21px; font-weight:700; font-family:var(--font-display); line-height:1.1}
@@ -1410,13 +1413,11 @@ function avisoCiclos(j){
   if (!ant.length) return '';
   return `<div class="aviso-ciclos" data-new="aviso novo">
     <span class="ico">!</span>
-    <div><b>${tv('Este processamento', 'Esta janela de processamento')} também alterou ${ant.length > 1 ? 'os ciclos anteriores' : 'o ciclo anterior'} ${ant.join(' e ')}.</b>
-      Por isso aparecem mudanças de situação e pagamentos de anos que já tinham terminado.
+    <div><b>Esta janela também alterou ${ant.length > 1 ? 'os ciclos anteriores' : 'o ciclo anterior'} ${ant.join(' e ')}.</b>
       <details><summary>Por que isso acontece?</summary>
         <p>Um ciclo anterior volta a ser processado quando chegam informações que mudam a situação de estudantes daquele ano —
-        por exemplo, frequência ou conclusão informadas depois do prazo, ou uma correção de cadastro autorizada pelas normas do Programa.
-        Se a situação muda, as parcelas a que o estudante passou a ter direito são liberadas agora, mesmo sendo de outro ciclo.</p>
-        <p>Para ver quem foi afetado, use “Ver as matrículas alteradas” em cada ciclo ${tv('do processamento', 'da janela de processamento')}.</p>
+        por exemplo, uma correção de cadastro autorizada pelas normas do Programa. Se a situação muda, as parcelas a que o
+        estudante passou a ter direito são liberadas agora, mesmo sendo de outro ciclo.</p>
       </details></div>
   </div>`;
 }
@@ -1716,18 +1717,14 @@ function calendarioFuturo(){
 }
 /* Pedido do MEC (13/11): link evidente para o calendário operacional (no protótipo, não abre nada) */
 function linkCalendario(){
-  return `<div class="cal-link" data-new="link novo"><span class="info">i</span>
-    <span>As datas das janelas de processamento e do envio de dados seguem o calendário operacional do Pé-de-Meia.</span>
-    <a href="#" onclick="event.preventDefault()" title="No protótipo, este link não abre outra página">Consultar o calendário operacional ↗</a></div>`;
+  return `<div class="cal-link" data-new="link novo">${itip(`<div class="tt">Calendário operacional</div>
+    As datas das janelas de processamento e dos períodos de envio de dados seguem o calendário
+    operacional do Programa Pé-de-Meia.`, 'Sobre o calendário operacional')}
+    <a href="#" onclick="event.preventDefault()" title="No protótipo, este link não abre outra página">Calendário operacional ↗</a></div>`;
 }
 function listaJanelas(){
   const lista = janelasDisponiveis();
   return `
-    <div class="cmp-cta" data-new="comparar em evidência">
-      <span class="ic">⇄</span>
-      <p><b>${tv('Quer saber o que mudou de um processamento para outro?', 'Quer saber o que mudou de uma janela de processamento para outra?')}</b>Compare ${tv('dois processamentos', 'duas janelas de processamento')} lado a lado: matrículas, situações alteradas, parcelas e valores.</p>
-      <button class="btn new solid sm" onclick="state.aba='cmp'; render(); scrollTo({top:0})">${tv('Comparar processamentos', 'Comparar janelas de processamento')} →</button>
-    </div>
     <div class="filters">
       <div class="field"><label for="p-ciclo">Ciclo afetado</label>
         <select id="p-ciclo" onchange="state.ciclo=this.value; render()">
@@ -1741,19 +1738,14 @@ function listaJanelas(){
     ${calendarioFuturo()}
     <div class="window-list">
       ${lista.map(j0 => { const j = jMod(j0); return `
-        <button class="window-card ${j.id===ULTIMA.id?'hot':''}" onclick="irCom('#/janela/${j.id}')">
+        <button class="window-card enxuto ${j.id===ULTIMA.id?'hot':''}" onclick="irCom('#/janela/${j.id}')">
           <div class="wc-date">
             <div class="day">${j.rotulo}</div>
             <div class="mon">${statusJ(j)}</div>
           </div>
           <div class="wc-cycles">
-            <div class="cap">Ciclos afetados</div>
             <div class="pills">${anosDa(j).map(pillCiclo).join('')}</div>
             ${anosDa(j).some(a => a < 2026) ? `<div class="tagant" data-new="aviso novo" title="Também alterou ciclos que já tinham terminado — veja o porquê ao abrir">! inclui ciclos anteriores</div>` : ''}
-          </div>
-          <div class="wc-res">
-            <div class="cap">Matrículas processadas</div>
-            <div class="big">${N(somaJ(j,'processadas'))}</div>
           </div>
           <div class="wc-res">
             <div class="cap">Parcelas liberadas</div>
@@ -1764,10 +1756,10 @@ function listaJanelas(){
     </div>
 
     <div class="export" style="margin-top:26px">
-      <h3>Exportar Dados por ${tv('Processamento', 'Janela de Processamento')}</h3>
+      <h3>Exportar Dados por Janela de Processamento</h3>
       <div class="box">
-        <div><b>${tv('Relatório do processamento', 'Relatório da janela de processamento')}</b>
-        <p>Faça a solicitação do download com as matrículas processadas, as situações alteradas e as parcelas liberadas de ${tv('cada processamento, com o ciclo de cada um', 'cada janela de processamento, com o ciclo de cada uma')}.</p></div>
+        <div><b>Relatório da janela de processamento</b>
+        <p>Matrículas processadas, situações alteradas e parcelas liberadas de cada janela, com o ciclo de cada uma.</p></div>
         <button class="btn new solid" onclick="alert('Protótipo: a solicitação apareceria em Visualizar Solicitações, como nas demais telas do Portal.')">⬓ Solicitar Planilha</button>
       </div>
     </div>`;
@@ -1873,31 +1865,28 @@ function telaJanela(){
           <div class="meta">
             <div><div class="k">Ciclos afetados</div><div class="v">${anosDa(j).join(' · ')}</div></div>
             <div><div class="k">Matrículas processadas</div><div class="v">${N(proc)}</div></div>
-            <div><div class="k">Modalidade</div><div class="v">${state.mod === 'geral' ? 'EMR e EJA' : state.mod}</div></div>
-            <div><div class="k">Rede</div><div class="v">Estadual — Bahia</div></div>
+            <div><div class="k">Parcelas liberadas</div><div class="v">${N(totalP)} · ${R$(totalV)}</div></div>
           </div>
         </div>
         <div class="acts">
-          <button class="btn sm" onclick="irCom('#/processamentos')">← ${tv('Todos os processamentos', 'Todas as janelas de processamento')}</button>
+          <button class="btn sm" onclick="irCom('#/processamentos')">← Todas as janelas</button>
           <button class="btn new solid sm" onclick="alert('Protótipo: a solicitação apareceria em Visualizar Solicitações, como nas demais telas do Portal.')">⬓ Exportar relatório</button>
         </div>
       </div>
     </div>
 
-    ${linkCalendario()}
     ${avisoCiclos(j)}
 
     <div class="section-title"><span class="ico">▤</span> O que foi processado, por ciclo</div>
-    <p class="explica" data-new="explicação nova"><b>Matrículas processadas</b> são todas as matrículas do ciclo, avaliadas de novo nesta janela de processamento.
-      <b>Situação de elegibilidade alterada</b> são as que mudaram: elas se dividem entre as que <b>passaram a ser elegíveis</b> e as que <b>deixaram de ser elegíveis</b>.</p>
     <div class="tbl-wrap">
       <table class="tquebra">
         <thead><tr>
           <th style="width:80px">Ciclo</th>
-          <th class="r">Matrículas processadas</th>
-          <th class="r">Situação de elegibilidade alterada</th>
-          <th class="r sub2">↳ passaram a ser elegíveis</th>
-          <th class="r sub2">↳ deixaram de ser elegíveis</th>
+          <th class="r">Matrículas processadas ${itip(`<div class="tt">Matrículas processadas</div>
+            Todas as matrículas do ciclo, avaliadas de novo nesta janela de processamento.`, 'O que são matrículas processadas')}</th>
+          <th class="r">Situação alterada ${itip(`<div class="tt">Situação de elegibilidade alterada</div>
+            As matrículas que mudaram de situação nesta janela. Elas se dividem entre as que
+            <b>passaram a ser elegíveis</b> e as que <b>deixaram de ser elegíveis</b>.`, 'O que é situação alterada')}</th>
           <th class="r">Parcelas liberadas</th>
           <th class="r">Valor liberado</th>
           <th></th>
@@ -1906,21 +1895,19 @@ function telaJanela(){
           ${j.ciclos.map(c => `<tr>
             <td>${pillCiclo(c.ano)}</td>
             <td class="r num">${N(c.processadas)}</td>
-            <td class="r num"><b>${N(c.alteradas)}</b></td>
-            <td class="r num" style="color:var(--green)">${N(c.paraElegivel)}</td>
-            <td class="r num" style="color:var(--red)">${N(c.alteradas - c.paraElegivel)}</td>
+            <td class="r num"><b>${N(c.alteradas)}</b>
+              <div class="sec num" style="white-space:nowrap"><span style="color:var(--green)">↑ ${N(c.paraElegivel)}</span>
+                · <span style="color:var(--red)">↓ ${N(c.alteradas - c.paraElegivel)}</span></div></td>
             <td class="r num">${N(parcelasC(c))}</td>
             <td class="r num">${R$(valorC(c))}</td>
-            <td class="r"><div class="acoes-col">
-              <button class="btn new sm" data-new="atalho novo" onclick="irCom('#/elegibilidade', {janela:'${j.id}', ciclo:'${c.ano}', altF:true})">Ver as ${N(c.alteradas)} alteradas</button>
-              <button class="btn sm" onclick="irCom('#/pagamento', {janela:'${j.id}', ciclo:'${c.ano}'})">Ver pagamentos</button></div></td>
+            <td class="r"><button class="btn new sm" data-new="atalho novo" onclick="irCom('#/elegibilidade', {janela:'${j.id}', ciclo:'${c.ano}', altF:true})">Ver as ${N(c.alteradas)} alteradas</button></td>
           </tr>`).join('')}
           <tr style="background:var(--surface-2)">
             <td><b>Total</b></td>
             <td class="r num"><b>${N(proc)}</b></td>
-            <td class="r num"><b>${N(alt)}</b></td>
-            <td class="r num"><b>${N(paraEl)}</b></td>
-            <td class="r num"><b>${N(alt - paraEl)}</b></td>
+            <td class="r num"><b>${N(alt)}</b>
+              <div class="sec num" style="white-space:nowrap"><span style="color:var(--green)">↑ ${N(paraEl)}</span>
+                · <span style="color:var(--red)">↓ ${N(alt - paraEl)}</span></div></td>
             <td class="r num"><b>${N(totalP)}</b></td>
             <td class="r num"><b style="color:var(--green)">${R$(totalV)}</b></td>
             <td></td>
@@ -1930,25 +1917,22 @@ function telaJanela(){
     </div>
 
     ${mudancas.length ? `
-    <div class="section-title" style="margin-top:34px"><span class="ico">◍</span> Matrículas com situação alterada ${tv('neste processamento', 'nesta janela de processamento')}
-      <span class="act"><button class="btn sm" onclick="${alterTodos}">Ver todas as ${N(alt)} matrículas alteradas →</button></span>
+    <div class="section-title" style="margin-top:34px"><span class="ico">◍</span> Matrículas com situação alterada
+      <span class="act"><button class="btn sm" onclick="${alterTodos}">Ver todas →</button></span>
     </div>
     <div class="tbl-wrap">
       <table class="tquebra">
         <thead><tr>
-          <th>Matrícula</th><th>Estudante</th><th>Unidade de Ensino</th>
-          <th>Ciclo</th><th>Situação anterior</th><th>Passou a</th><th>Motivo da alteração</th><th></th>
+          <th>Estudante</th><th>Ciclo</th><th>Mudança de situação</th><th>Motivo</th><th></th>
         </tr></thead>
         <tbody>
           ${mudancas.map(a => {
             const m = a.alt.find(x => x.jan === j.id), para = sitEm(a, m.ciclo, j.id);
             return `<tr>
-              <td class="num">${a.mat}</td>
-              <td class="prim">${a.nome}<div class="sec num">CPF ${a.cpf}</div></td>
-              <td><div style="font-size:12.5px">${a.escola}</div><div class="sec">Código INEP: ${a.inep}</div></td>
+              <td><div class="prim">${a.nome}</div><div class="sec num">${a.mat} · CPF ${a.cpf}</div></td>
               <td>${pillCiclo(m.ciclo)}</td>
-              <td><span class="pill ${pillSitE(m.de)}">${m.de}</span></td>
-              <td><span class="pill ${pillSitE(para)}">${para}</span>${itip(tipSituacao(a, m.ciclo, j.id))}</td>
+              <td style="white-space:nowrap"><span class="pill ${pillSitE(m.de)}">${m.de}</span>
+                <span style="color:var(--ink-3)">→</span> <span class="pill ${pillSitE(para)}">${para}</span>${itip(tipSituacao(a, m.ciclo, j.id))}</td>
               <td style="font-size:12.5px; color:var(--ink-2)">${motivoAlt(a, m)}</td>
               <td class="r"><button class="eye" title="Ver detalhes" onclick="abrirDetalhe('${a.mat}')">👁</button></td>
             </tr>`;
@@ -1956,12 +1940,10 @@ function telaJanela(){
         </tbody>
       </table>
     </div>
-    <p style="color:var(--ink-2); font-size:12.5px; margin-top:10px">
-      Amostra das ${N(alt)} matrículas alteradas ${tv('neste processamento', 'nesta janela de processamento')}.
-    </p>` : ''}
+    <p style="color:var(--ink-3); font-size:12.5px; margin-top:10px">Amostra das ${N(alt)} matrículas alteradas.</p>` : ''}
 
     <div class="section-title" style="margin-top:34px"><span class="ico">▥</span> Parcelas liberadas, por ciclo
-      <span class="act"><button class="btn sm" onclick="irCom('#/pagamento', {janela:'${j.id}', ciclo:'todos'})">Abrir na tela de Pagamento</button></span>
+      <span class="act"><button class="btn sm" onclick="irCom('#/pagamento', {janela:'${j.id}', ciclo:'todos'})">Ver pagamentos →</button></span>
     </div>
     ${tabelaParcelas(j.ciclos, true)}
 
