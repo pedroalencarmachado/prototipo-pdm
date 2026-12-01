@@ -94,6 +94,24 @@ input,select{font:inherit}
   content:""; position:absolute; top:2px; left:2px; width:11px; height:11px;
   border-radius:50%; background:#fff; transition:transform .18s;
 }
+/* seletor de issue na faixa do protótipo */
+.proto-bar select.iss{
+  background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.22); color:#fff;
+  border-radius:99px; padding:4px 10px; font-size:12px; max-width:330px;
+}
+.proto-bar select.iss option{background:var(--ink); color:#fff}
+.iss-bar{
+  position:sticky; top:31px; z-index:59; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  background:var(--new); color:#fff; padding:8px 24px; font-size:13px;
+}
+.iss-bar b{font-weight:700}
+.iss-bar .num{background:rgba(255,255,255,.2); border-radius:99px; padding:1px 9px; font-weight:700}
+.iss-bar a{color:#fff; text-decoration:underline; font-weight:600}
+.iss-bar .fechar{margin-left:auto; background:rgba(255,255,255,.16); border:0; color:#fff;
+  border-radius:99px; padding:3px 12px; font-size:12px; font-weight:600}
+.iss-bar .fechar:hover{background:rgba(255,255,255,.28)}
+.iss-bar .aviso{background:rgba(0,0,0,.18); border-radius:4px; padding:2px 8px; font-size:12px}
+body.iss .topbar{top:71px}
 body.mark .toggle.t-new .dot{background:#9B5DE5}
 body.mark .toggle.t-new .dot::after{transform:translateX(11px)}
 .seg{
@@ -480,10 +498,15 @@ td.r.num{white-space:nowrap}
   <strong>Protótipo</strong>
   <span class="msg">Proposta de evolução do Portal do Usuário · dados ilustrativos · não é o portal oficial</span>
   <div class="spacer"></div>
+  <select class="iss" id="selIss" aria-label="Destacar a proposta de uma issue"
+          onchange="verIssue(this.value)"></select>
   <button class="toggle t-new" id="tgNew" aria-pressed="false">
     <span class="dot" aria-hidden="true"></span> Destacar o que é novo
   </button>
 </div>
+
+<div id="issBar"></div>
+<style id="issCss"></style>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -1097,6 +1120,7 @@ const state = {
   altF:false,           /* só matrículas com situação alterada no processamento escolhido */
   manter:false,         /* true quando a navegação vem de um atalho que leva o recorte junto */
   aba:'lista', modal:null, cols:{}, assunto:'elegibilidade',
+  issue:null, issueIndo:false,
   cmpA:1, cmpB:0        /* comparação: A = janela anterior, B = posterior */
 };
 
@@ -1123,6 +1147,7 @@ function lerHash(){
   const nova = ROTAS.some(x => x.id === r) || r === 'janela' ? r : 'inicio';
   /* Pedido do MEC (13/11): trocar de tela pelo menu limpa os filtros; um atalho (irCom) os leva junto */
   if (nova !== state.rota && !state.manter) limparFiltros();
+  if (nova !== state.rota && !state.manter && !state.issueIndo) state.issue = null;
   state.manter = false;
   state.rota = nova;
   state.arg = a || null;
@@ -1364,13 +1389,13 @@ function tipBloqueio(p){
 function sitParcela(p, comData){
   const cls = p.sit === 'Pago' ? 'ok' : p.sit === 'Bloqueado' ? 'no' : 'wait';
   return `<span class="pill ${cls}">${p.sit}</span>${p.sit === 'Bloqueado' ? itip(tipBloqueio(p), 'Ver o motivo do bloqueio')
-      + `<div class="mot-l" data-new="motivo do bloqueio">Motivo: ${MOT_BLOQ[p.bloq].nome}</div>` : ''}${comData && p.dt ? `<div class="sec">${comData}${p.dt}</div>` : ''}`;
+      + `<div class="mot-l" data-new="motivo do bloqueio" data-issue="452">Motivo: ${MOT_BLOQ[p.bloq].nome}</div>` : ''}${comData && p.dt ? `<div class="sec">${comData}${p.dt}</div>` : ''}`;
 }
 
 /* ── componentes ─────────────────────────────────────────────────── */
 function selJanela(){
   const ops = janelasDisponiveis();
-  return `<div class="field pai" data-new="filtro novo">
+  return `<div class="field pai" data-new="filtro novo" data-issue="446 441">
     <label for="f-jan">${tv('Processamento', 'Janela de processamento')}</label>
     <select id="f-jan" onchange="setJanela(this.value)">
       <option value="">${tv('Todos os processamentos', 'Todas as janelas de processamento')}</option>
@@ -1394,7 +1419,7 @@ function filtros(){ return `<div class="filters">${selJanela()}${selCiclo()}</di
 
 /* Pedido do MEC (13/11): aba "Visão geral" (EMR + EJA juntos) em todas as telas */
 function abasMod(){
-  return `<div class="tabs" role="tablist" aria-label="Modalidade">${MODS.map(m => `<button role="tab" aria-selected="${state.mod===m.id}"
+  return `<div class="tabs" role="tablist" aria-label="Modalidade" data-issue="453">${MODS.map(m => `<button role="tab" aria-selected="${state.mod===m.id}"
     class="${state.mod===m.id?'on':''}"${m.id==='geral'?' data-new="aba nova"':''} onclick="state.mod='${m.id}'; render()">${m.nome}</button>`).join('')}</div>`;
 }
 const pillMod = a => `<span class="pill mod" title="${MODS.find(m => m.id === a.mod).nome}">${a.mod}</span>`;
@@ -1405,7 +1430,7 @@ function windowBar(){
   const foco = state.ciclo === 'todos'
     ? `todos os ciclos ${tv('do processamento', 'da janela de processamento')} (${anosDa(j).join(', ')})`
     : `somente o ciclo ${state.ciclo}`;
-  return `<div class="window-bar" data-new="contexto da janela">
+  return `<div class="window-bar" data-new="contexto da janela" data-issue="446">
     <span class="t">▣ ${tv('Processamento de', 'Janela de processamento de')} ${j.rotulo}</span>
     <span class="d">Exibindo ${foco}.</span>
     <span class="actions">
@@ -1419,7 +1444,7 @@ function windowBar(){
 function avisoCiclos(j){
   const ant = anosDa(j).filter(a => a < 2026).sort();
   if (!ant.length) return '';
-  return `<div class="aviso-ciclos" data-new="aviso novo">
+  return `<div class="aviso-ciclos" data-new="aviso novo" data-issue="445">
     <span class="ico">!</span>
     <div><b>Esta janela também alterou ${ant.length > 1 ? 'os ciclos anteriores' : 'o ciclo anterior'} ${ant.join(' e ')}.</b>
       <details><summary>Por que isso acontece?</summary>
@@ -1471,7 +1496,7 @@ const PH_BUSCA = 'Pesquisar por CPF, nome, matrícula ou código do estudante';
 ALUNOS.forEach(a => { a.codEst = String(100000000000 + (+a.mat * 48271) % 89999999999); });
 const temNis = () => ciclosEmFoco().includes(2024);
 function searchbar(ph){
-  return `<div class="searchbar">
+  return `<div class="searchbar" data-issue="454">
     <div class="searchbox">
       <span class="mag">⌕</span>
       <input id="q" type="search" placeholder="${ph}" value="${state.busca.replace(/"/g,'&quot;')}"
@@ -1483,7 +1508,7 @@ function searchbar(ph){
 }
 /* Pedido das redes: a lista é o destaque das telas internas, com o total do recorte em evidência */
 function listHead(titulo, total, mostrados, sub){
-  return `<div class="lhead" id="lista" data-new="lista em destaque">
+  return `<div class="lhead" id="lista" data-new="lista em destaque" data-issue="456">
     <div><h2>${titulo}</h2>${sub ? `<div class="lsub">${sub}</div>` : ''}</div>
     <div class="ltot">Exibindo ${N(mostrados)} de <b>${N(total)}</b> ${total === 1 ? 'registro' : 'registros'}</div>
   </div>`;
@@ -1504,7 +1529,7 @@ function chipsFiltros(){
   if (state.faixaF) c.push(x(`Frequência acumulada: ${state.faixaF === 'acima' ? 'igual ou acima de 80%' : 'abaixo de 80%'}`, "state.faixaF=''; render()"));
   if (state.busca) c.push(x(`Busca: “${state.busca.replace(/</g, '&lt;')}”`, "state.busca=''; render()"));
   const algum = state.mod !== 'geral' || state.janela || state.ciclo !== '2026' || state.altF || state.mun || state.sitF || state.motF || state.incF || state.sitPagF || state.faixaF || state.busca;
-  return `<div class="fchips" data-new="filtros em uso"><span class="flb">Filtros em uso:</span>${c.join('')}
+  return `<div class="fchips" data-new="filtros em uso" data-issue="455"><span class="flb">Filtros em uso:</span>${c.join('')}
     ${algum ? `<button class="lnk2" onclick="limparFiltros(); render()">Limpar filtros</button>` : ''}</div>`;
 }
 /* o recorte em palavras, para a exportação */
@@ -1546,7 +1571,7 @@ function colTodas(tela, marcar){ state.cols[tela] = marcar ? COLUNAS[tela].slice
 function exportRecorte(tela, titulo, total, oque){
   const reg = `${N(total)} ${total === 1 ? 'registro' : 'registros'}`;
   const sel = colsDe(tela), fixas = 'matrícula, CPF, código do estudante e nome';
-  return `<div class="export" style="margin-top:22px" data-new="exportação do que está na tela">
+  return `<div class="export" style="margin-top:22px" data-new="exportação do que está na tela" data-issue="457">
     <h3>${titulo}</h3>
     <div class="box">
       <div><b>Planilha com o que está filtrado na tela</b>
@@ -1554,7 +1579,7 @@ function exportRecorte(tela, titulo, total, oque){
       Para exportar outro recorte, ajuste os filtros antes de solicitar.</p></div>
       <button class="btn solid" onclick="alert('Protótipo: a solicitação apareceria em Visualizar Solicitações, com os ${reg} filtrados e ${sel.length + 4} colunas.')">⬓ Solicitar Planilha</button>
     </div>
-    <details class="colsel" data-new="escolher as informações">
+    <details class="colsel" data-new="escolher as informações" data-issue="457">
       <summary>Escolher as informações da planilha — ${N(sel.length + 4)} de ${N(COLUNAS[tela].length + 4)} colunas</summary>
       <div class="colgrid">
         ${COLUNAS[tela].map((c, i) => `<label><input type="checkbox" ${sel.includes(c) ? 'checked' : ''}
@@ -1606,11 +1631,11 @@ function telaInicio(){
     ${filtros()}
     ${linkCalendario()}
 
-    <div class="section-title" data-new="bloco no topo">
+    <div class="section-title" data-new="bloco no topo" data-issue="458">
       <span class="ico" style="color:var(--new)">▣</span> ${state.janela ? tv('Processamento selecionado', 'Janela de processamento selecionada') : tv('Último processamento', 'Última janela de processamento')}
       <span class="act"><button class="btn new sm" onclick="irCom('#/processamentos')">${tv('Ver todos os processamentos', 'Ver todas as janelas de processamento')}</button></span>
     </div>
-    <button class="window-card hot" onclick="irCom('#/janela/${j0.id}')">
+    <button class="window-card hot" data-issue="458" onclick="irCom('#/janela/${j0.id}')">
       <div class="wc-date">
         <div class="day">${j0.rotulo}</div>
         <div class="mon">${statusJ(j0)}</div>
@@ -1632,10 +1657,10 @@ function telaInicio(){
     </button>
     ${avisoCiclos(j0)}
 
-    <div class="section-title" style="margin-top:34px"><span class="ico">▤</span> Matrículas <span class="pill gray">${rotuloCiclo}</span> <span class="pos" data-new="muda com o filtro">${pos}</span>
+    <div class="section-title" style="margin-top:34px"><span class="ico">▤</span> Matrículas <span class="pill gray">${rotuloCiclo}</span> <span class="pos" data-new="muda com o filtro" data-issue="447">${pos}</span>
       <span class="act"><button class="btn sm" onclick="${atalho('#/elegibilidade')}">Status de Elegibilidade</button></span>
     </div>
-    <div class="kpis">
+    <div class="kpis" data-issue="447">
       ${kpi('Matrículas na Rede', r.rede, 'var(--blue)', 'Total de matrículas da rede no recorte selecionado.')}
       ${kpi('Elegível', r.eleg, 'var(--green)', 'Matrículas que atendem às condições do Programa.')}
       ${r.pend ? kpi('Elegível (pendência bancária)', r.pend, 'var(--red)', 'Elegíveis com conta ainda não regularizada.') : ''}
@@ -1701,7 +1726,7 @@ function telaProcessamentos(){
 
     <div class="tabs" data-new="tela nova">
       <button class="${state.aba==='lista'?'on':''}" onclick="state.aba='lista'; render()">${tv('Processamentos', 'Janelas de processamento')}</button>
-      <button class="cmp-tab ${state.aba==='cmp'?'on':''}" data-new="aba em evidência" onclick="state.aba='cmp'; render()">⇄ ${tv('Comparar processamentos', 'Comparar janelas de processamento')}</button>
+      <button class="cmp-tab ${state.aba==='cmp'?'on':''}" data-new="aba em evidência" data-issue="448" onclick="state.aba='cmp'; render()">⇄ ${tv('Comparar processamentos', 'Comparar janelas de processamento')}</button>
     </div>
 
     ${state.aba === 'lista' ? listaJanelas() : comparativo()}`
@@ -1711,7 +1736,7 @@ function telaProcessamentos(){
 /* Pedido do MEC (13/11): calendário com o processamento aberto e os próximos — sem ciclos afetados nem observações */
 function calendarioFuturo(){
   if (!['todos', '2026'].includes(state.ciclo)) return '';
-  return `<div data-new="calendário">
+  return `<div data-new="calendário" data-issue="442">
     <div class="cal-h">Próximas janelas de processamento</div>
     <div class="fut-list" style="margin-bottom:26px">
       ${FUTUROS.map(f => `<div class="window-card fut ${f.aberto ? 'aberta' : ''}">
@@ -1725,7 +1750,7 @@ function calendarioFuturo(){
 }
 /* Pedido do MEC (13/11): link evidente para o calendário operacional (no protótipo, não abre nada) */
 function linkCalendario(){
-  return `<div class="cal-link" data-new="link novo">${itip(`<div class="tt">Calendário operacional</div>
+  return `<div class="cal-link" data-new="link novo" data-issue="442">${itip(`<div class="tt">Calendário operacional</div>
     As datas das janelas de processamento e dos períodos de envio de dados seguem o calendário
     operacional do Programa Pé-de-Meia.`, 'Sobre o calendário operacional')}
     <a href="#" onclick="event.preventDefault()" title="No protótipo, este link não abre outra página">Calendário operacional ↗</a></div>`;
@@ -1744,10 +1769,10 @@ function listaJanelas(){
 
     ${linkCalendario()}
     ${calendarioFuturo()}
-    <div class="window-list">
+    <div class="window-list" data-issue="440">
       ${lista.map(j0 => { const j = jMod(j0); return `
         <button class="window-card enxuto ${j.id===ULTIMA.id?'hot':''}" onclick="irCom('#/janela/${j.id}')">
-          <div class="wc-date">
+          <div class="wc-date" data-issue="441">
             <div class="day">${j.rotulo}</div>
             <div class="mon">${statusJ(j)}</div>
           </div>
@@ -1800,7 +1825,7 @@ function comparativo(){
   const deixou = j => somaJ(j,'alteradas') - somaJ(j,'paraElegivel');
 
   return `
-    <div class="cmp-sel" data-new="seleção em destaque">
+    <div class="cmp-sel" data-new="seleção em destaque" data-issue="448">
       <div class="cmp-box">
         <label for="c-a">${tv('Processamento A', 'Janela de processamento A')} · anterior</label>
         <select id="c-a" onchange="setCmpA(this.value)">
@@ -1863,7 +1888,7 @@ function telaJanela(){
     crumbs:[{txt:nomeProc(), href:'#/processamentos'}, {txt:`${tv('Processamento de', 'Janela de processamento de')} ${j.rotulo}`}],
     html:`
     ${abasMod()}
-    <div class="win-head">
+    <div class="win-head" data-issue="443">
       <div class="row">
         <div>
           <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap">
@@ -1890,9 +1915,9 @@ function telaJanela(){
       <table class="tquebra">
         <thead><tr>
           <th style="width:80px">Ciclo</th>
-          <th class="r">Matrículas processadas ${itip(`<div class="tt">Matrículas processadas</div>
+          <th class="r" data-issue="444">Matrículas processadas ${itip(`<div class="tt">Matrículas processadas</div>
             Todas as matrículas do ciclo, avaliadas de novo nesta janela de processamento.`, 'O que são matrículas processadas')}</th>
-          <th class="r">Situação alterada ${itip(`<div class="tt">Situação de elegibilidade alterada</div>
+          <th class="r" data-issue="444">Situação alterada ${itip(`<div class="tt">Situação de elegibilidade alterada</div>
             As matrículas que mudaram de situação nesta janela. Elas se dividem entre as que
             <b>passaram a ser elegíveis</b> e as que <b>deixaram de ser elegíveis</b>.`, 'O que é situação alterada')}</th>
           <th class="r">Parcelas liberadas</th>
@@ -1908,7 +1933,7 @@ function telaJanela(){
                 · <span style="color:var(--red)">↓ ${N(c.alteradas - c.paraElegivel)}</span></div></td>
             <td class="r num">${N(parcelasC(c))}</td>
             <td class="r num">${R$(valorC(c))}</td>
-            <td class="r"><button class="btn new sm" data-new="atalho novo" onclick="irCom('#/elegibilidade', {janela:'${j.id}', ciclo:'${c.ano}', altF:true})">Ver as ${N(c.alteradas)} alteradas</button></td>
+            <td class="r" data-issue="443"><button class="btn new sm" data-new="atalho novo" onclick="irCom('#/elegibilidade', {janela:'${j.id}', ciclo:'${c.ano}', altF:true})">Ver as ${N(c.alteradas)} alteradas</button></td>
           </tr>`).join('')}
           <tr style="background:var(--surface-2)">
             <td><b>Total</b></td>
@@ -1941,7 +1966,7 @@ function telaJanela(){
               <td>${pillCiclo(m.ciclo)}</td>
               <td style="white-space:nowrap"><span class="pill ${pillSitE(m.de)}">${m.de}</span>
                 <span style="color:var(--ink-3)">→</span> <span class="pill ${pillSitE(para)}">${para}</span>${itip(tipSituacao(a, m.ciclo, j.id))}</td>
-              <td style="font-size:12.5px; color:var(--ink-2)">${motivoAlt(a, m)}</td>
+              <td style="font-size:12.5px; color:var(--ink-2)" data-issue="451">${motivoAlt(a, m)}</td>
               <td class="r"><button class="eye" title="Ver detalhes" onclick="abrirDetalhe('${a.mat}')">👁</button></td>
             </tr>`;
           }).join('')}
@@ -2041,7 +2066,7 @@ ALUNOS.forEach(a => { if (!naMod(a)) return; anos.forEach(ano => {
     ${windowBar()}
     ${linkCalendario()}
 
-    <div class="kpis">
+    <div class="kpis" data-issue="447">
       ${kpi('Matrículas na Rede', r.rede, 'var(--blue)', 'Total de matrículas da rede no recorte selecionado.')}
       ${kpi('Elegível', r.eleg, 'var(--green)', 'Matrículas que atendem às condições do Programa.')}
       ${r.pend ? kpi('Elegível (pendência bancária)', r.pend, 'var(--red)', 'Elegíveis com conta ainda não regularizada.') : ''}
@@ -2059,7 +2084,7 @@ ALUNOS.forEach(a => { if (!naMod(a)) return; anos.forEach(ano => {
           <option value="">Todas</option>
           ${['Elegível','Não elegível','Elegibilidade indefinida'].map(s => `<option ${state.sitF===s?'selected':''}>${s}</option>`).join('')}
         </select></div>
-      ${['Não elegível', 'Elegibilidade indefinida'].includes(state.sitF) ? `<div class="field" data-new="filtro novo"><label for="f-mot">Motivo</label>
+      ${['Não elegível', 'Elegibilidade indefinida'].includes(state.sitF) ? `<div class="field" data-new="filtro novo" data-issue="450"><label for="f-mot">Motivo</label>
         <select id="f-mot" style="max-width:300px" onchange="state.motF=this.value; render()">
           <option value="">Todos</option>
           ${Object.keys(MOTIVOS).filter(k => SIT_DO_GRUPO[MOTIVOS[k].g] === state.sitF && MOTIVOS[k].p > 0)
@@ -2075,10 +2100,10 @@ ALUNOS.forEach(a => { if (!naMod(a)) return; anos.forEach(ano => {
         Revise a busca ou os filtros em uso, logo acima. ${state.busca?`Termo pesquisado: “${state.busca.replace(/</g, '&lt;')}”.`:''}</div>` : `
       <table class="tquebra">
         <thead><tr>
-          <th>Matrícula</th><th>CPF</th><th>${temNis() ? 'NIS' : 'Código do estudante'}</th><th>Nome</th>
+          <th>Matrícula</th><th>CPF</th><th data-issue="454">${temNis() ? 'NIS' : 'Código do estudante'}</th><th>Nome</th>
           <th>Unidade de Ensino e Código INEP</th>
           <th>Ciclo</th>
-          ${geral ? '<th data-new="coluna nova">Modalidade</th>' : ''}
+          ${geral ? '<th data-new="coluna nova" data-issue="453">Modalidade</th>' : ''}
           <th>Situação no Pé-de-Meia</th>
           ${state.altF ? `<th data-new="coluna nova">Antes desta janela de processamento</th>` : ''}
           <th></th>
@@ -2092,7 +2117,7 @@ ALUNOS.forEach(a => { if (!naMod(a)) return; anos.forEach(ano => {
             <td style="min-width:160px"><div style="font-size:12.5px">${x.a.escola}</div><div class="sec">Código INEP: ${x.a.inep}</div></td>
             <td>${pillCiclo(x.ano)}</td>
             ${geral ? `<td>${pillMod(x.a)}</td>` : ''}
-            <td style="min-width:150px"><span class="pill ${pillSitE(x.s)}">${x.s}</span>${itip(tipSituacao(x.a, x.ano, jid))}${x.ks.length ? `<div class="mot-l">${MOTIVOS[x.ks[0]].nome}</div>` : ''}</td>
+            <td style="min-width:150px" data-issue="449"><span class="pill ${pillSitE(x.s)}">${x.s}</span>${itip(tipSituacao(x.a, x.ano, jid))}${x.ks.length ? `<div class="mot-l">${MOTIVOS[x.ks[0]].nome}</div>` : ''}</td>
             ${state.altF ? `<td><span class="pill ${pillSitE(x.m.de)}">${x.m.de}</span></td>` : ''}
             <td class="r"><button class="eye" title="Ver detalhes" onclick="abrirDetalhe('${x.a.mat}')">👁</button></td>
           </tr>`).join('')}
@@ -2176,7 +2201,7 @@ function telaFrequencia(){
           <th>Nome e CPF do Estudante</th>
           <th>Unidade de Ensino e código INEP</th>
           <th>Matrícula SGP</th>
-          ${geral ? '<th data-new="coluna nova">Modalidade</th>' : ''}
+          ${geral ? '<th data-new="coluna nova" data-issue="453">Modalidade</th>' : ''}
           ${meses.map(m => `<th class="r">${m.charAt(0).toUpperCase() + m.slice(1)}</th>`).join('')}
           <th class="r">Acumulado</th><th></th>
         </tr></thead>
@@ -2269,7 +2294,7 @@ function telaPagamento(){
       <div style="display:grid; grid-template-columns:1.35fr 1fr">
         <div>
           <div style="background:#F0F5FC; color:var(--blue-dark); padding:9px 18px; font-size:12.5px; font-weight:600; border-bottom:1px solid var(--line-2)">Incentivos</div>
-          <div class="panel-rows">
+          <div class="panel-rows" data-issue="459">
             <div class="cell wide" style="background:var(--surface)">
               <div class="lbl">Total <span class="info">i</span></div>
               <div style="display:flex; align-items:baseline; justify-content:space-between; gap:14px">
@@ -2280,7 +2305,7 @@ function telaPagamento(){
             ${cellPag('Pagos', cards.pagos, cards.vPagos)}
             ${cards.depos ? cellPag('Depositados', cards.depos, cards.vDepos) : ''}
             ${cards.aguard ? cellPag('Aguardando Pagamento', cards.aguard, cards.vAguard) : ''}
-            ${cards.bloq ? cellPag('Bloqueados', cards.bloq, cards.vBloq, itip(tipBloqs, 'Ver os motivos de bloqueio')) : ''}
+            ${cards.bloq ? `<div data-issue="452">${cellPag('Bloqueados', cards.bloq, cards.vBloq, itip(tipBloqs, 'Ver os motivos de bloqueio'))}</div>` : ''}
             <div class="cell wide" style="background:var(--surface-2); color:var(--ink-3); font-size:12.5px">
               Sem parcelas no recorte: Em Análise MEC, Em Processamento, Rejeitados e Suspensos.</div>
           </div>
@@ -2328,7 +2353,7 @@ function telaPagamento(){
         <thead><tr>
           <th>Estudante</th>
           <th>Unidade de Ensino e código INEP</th>
-          ${geral ? '<th data-new="coluna nova">Modalidade</th>' : ''}
+          ${geral ? '<th data-new="coluna nova" data-issue="453">Modalidade</th>' : ''}
           <th>Incentivo</th>
           <th>Ciclo</th>
           <th>Processado em</th>
@@ -2402,7 +2427,7 @@ function renderModal(){
       </div>
       <div class="modal-b">
         ${todas.length > 1 ? `<h4 data-new="visão por estudante">Matrículas do estudante — ${todas.length}</h4>
-        <div class="outras">${todas.map(x => `<button class="${x.mat === a.mat ? 'on' : ''}" onclick="abrirDetalhe('${x.mat}')">${pillMod(x)} ${x.mat} · ciclo ${Object.keys(x.sit).join(', ')}
+        <div class="outras" data-issue="453">${todas.map(x => `<button class="${x.mat === a.mat ? 'on' : ''}" onclick="abrirDetalhe('${x.mat}')">${pillMod(x)} ${x.mat} · ciclo ${Object.keys(x.sit).join(', ')}
           <span class="pill ${pillSitE(Object.values(x.sit)[0])}">${Object.values(x.sit)[0]}</span></button>`).join('')}</div>` : ''}
 
         <h4>Identificação</h4>
@@ -2430,7 +2455,7 @@ function renderModal(){
                   <td style="white-space:nowrap"><span class="pill ${pillSitE(a.sit[ano])}">${a.sit[ano]}</span>${itip(tipSituacao(a, +ano, ''))}</td>
                   <td>${m?`<span class="pill ${pillSitE(m.de)}">${m.de}</span>`:'<span class="sec">sem alteração</span>'}</td>
                   <td>${m?`<a href="#/janela/${m.jan}" onclick="event.preventDefault(); fecharDetalhe(); irCom('#/janela/${m.jan}')">${jan(m.jan).rotulo}</a>`:'–'}</td>
-                  <td style="font-size:12.5px; color:var(--ink-2)">${m ? motivoAlt(a, m) : '–'}</td>
+                  <td style="font-size:12.5px; color:var(--ink-2)" data-issue="451">${m ? motivoAlt(a, m) : '–'}</td>
                 </tr>`;
               }).join('')}
             </tbody>
@@ -2440,7 +2465,7 @@ function renderModal(){
           const ks = (a.mot && a.mot[ano]) || [], g = a.sit[ano] === 'Não elegível' ? 'nao' : 'indef';
           const st = ks.length && MOTIVOS[ks[0]].st ? MOTIVOS[ks[0]].st : (g === 'nao' ? 402 : 200);
           const tcis = ks.filter(k => MOTIVOS[k].txt);
-          return `<div class="sitbox" data-new="motivo da situação">
+          return `<div class="sitbox" data-new="motivo da situação" data-issue="449">
             <div class="sbt">${pillCiclo(+ano)} <span class="pill ${pillSitE(a.sit[ano])}">${a.sit[ano]}</span>
               <span class="cod">${typeof st === 'number' ? 'status ' + st : MOTIVOS[ks[0]].cod.toLowerCase()}</span></div>
             <p class="sbd">${ST_ELEG[st]}</p>
@@ -2585,7 +2610,7 @@ function telaPainel(){
     <p class="pn-sub" data-new="recorte do painel">Indicadores do <b>${rotuloCiclo}</b>,
       ${refId ? `como ficaram depois da janela de processamento de <b>${jan(refId).rotulo}</b>` : 'na situação atual da rede'}.</p>
 
-    <div class="pn-kpis" data-new="indicadores">
+    <div class="pn-kpis" data-new="indicadores" data-issue="460">
       <div class="pn-kpi" style="--c:var(--green)">
         <div class="k">Matrículas elegíveis <span class="info" title="Matrículas que atendem às condições do Programa, em % do total da rede no recorte.">i</span></div>
         <div class="v">${pct(Math.round(atual.pctEleg * 10) / 10)}</div>
@@ -2603,7 +2628,7 @@ function telaPainel(){
       </div>
     </div>
 
-    <div class="pn-box" data-new="evolução por janela">
+    <div class="pn-box" data-new="evolução por janela" data-issue="460">
       <div class="pn-h">
         <h2>Evolução por janela de processamento</h2>
         <div class="pn-seg" role="group" aria-label="Assunto do gráfico">
@@ -2615,7 +2640,7 @@ function telaPainel(){
       ${grafico(s, A, refId)}
     </div>
 
-    <div class="pn-box" style="margin-top:22px" data-new="por município">
+    <div class="pn-box" style="margin-top:22px" data-new="por município" data-issue="460">
       <div class="pn-h"><h2>Por município</h2></div>
       <p class="pn-sub">As 12 maiores redes do estado e o conjunto das demais.</p>
       <div class="tbl-wrap" style="border:0">
@@ -2645,6 +2670,72 @@ function telaPainel(){
 }
 
 /* ══════════════════════════════════════════════════════════════════
+   SELETOR DE ISSUES
+   Cada proposta levada ao board do GitLab tem aqui o número da issue. Escolher
+   uma no seletor leva à tela onde ela aparece e destaca os elementos marcados
+   com data-issue. Serve para apresentar a proposta item a item.
+   ══════════════════════════════════════════════════════════════════ */
+const GITLAB = 'https://gitlab.ufal.br/nees/pe-de-meia/pdm-portal-usuario-api/-/issues/';
+const ISSUES = [
+  {n:440, t:'Criar a seção "Janelas de Processamento" com a lista das janelas', ir:() => irCom('#/processamentos')},
+  {n:441, t:'Exibir a janela de processamento por mês e ano, sem o dia', ir:() => irCom('#/processamentos')},
+  {n:442, t:'Mostrar o calendário operacional: a janela aberta e as próximas', ir:() => irCom('#/processamentos')},
+  {n:443, t:'Criar o detalhe da janela de processamento', ir:() => irCom('#/janela/2026-08-26')},
+  {n:444, t:'Explicar a diferença entre matrícula na rede, processada e alterada', ir:() => irCom('#/janela/2026-08-26')},
+  {n:445, t:'Avisar quando a janela altera ciclos anteriores', ir:() => irCom('#/janela/2026-08-26')},
+  {n:446, t:'Filtrar as listas por janela de processamento', ir:() => irCom('#/elegibilidade', {janela:'2026-08-26', ciclo:'todos'})},
+  {n:447, t:'Mostrar a situação da matrícula como estava em cada janela', ir:() => irCom('#/elegibilidade', {janela:'2026-07-24', ciclo:'2026'})},
+  {n:448, t:'Comparar duas janelas de processamento', ir:() => { state.aba = 'cmp'; irCom('#/processamentos'); }},
+  {n:449, t:'Mostrar o motivo da inelegibilidade e da elegibilidade indefinida', ir:() => irCom('#/elegibilidade', {sitF:'Não elegível'})},
+  {n:450, t:'Filtrar a lista de elegibilidade por motivo', ir:() => irCom('#/elegibilidade', {sitF:'Não elegível'})},
+  {n:451, t:'Mostrar o motivo da alteração de situação', ir:() => irCom('#/janela/2026-08-26')},
+  {n:452, t:'Indicar o motivo da parcela bloqueada', ir:() => irCom('#/pagamento', {sitPagF:'Bloqueado'})},
+  {n:453, t:'Visão geral com EMR e EJA juntos e visão por estudante', ir:() => irCom('#/elegibilidade')},
+  {n:454, t:'Buscar por CPF, nome, matrícula ou código do estudante', ir:() => irCom('#/elegibilidade')},
+  {n:455, t:'Definir a regra de quando o filtro é mantido e quando é limpo', ir:() => irCom('#/elegibilidade', {janela:'2026-08-26', ciclo:'todos'})},
+  {n:456, t:'Dar destaque às listas de estudantes e aos filtros', ir:() => irCom('#/frequencia')},
+  {n:457, t:'Escolher as informações que vão na planilha exportada', ir:() => irCom('#/frequencia')},
+  {n:458, t:'Colocar a janela de processamento no topo da tela inicial', ir:() => irCom('#/inicio')},
+  {n:459, t:'Remover as cores sem significado nos indicadores de pagamento', ir:() => irCom('#/pagamento')},
+  {n:460, t:'Criar o Painel de Gestão, com a visão gerencial da rede', ir:() => irCom('#/painel')}
+];
+const issDe = n => ISSUES.find(i => i.n === +n);
+
+function verIssue(n){
+  state.issue = +n || null;
+  const I = issDe(state.issue);
+  document.getElementById('selIss').value = state.issue || '';
+  if (I) { state.issueIndo = true; I.ir(); state.issueIndo = false; }
+  render();
+  if (I) setTimeout(() => {
+    const e = document.querySelector('[data-issue~="' + I.n + '"]');
+    if (e) e.scrollIntoView({behavior:'smooth', block:'center'});
+  }, 60);
+}
+function pintarIssue(){
+  const I = issDe(state.issue), css = document.getElementById('issCss'), bar = document.getElementById('issBar');
+  document.body.classList.toggle('iss', !!I);
+  if (!I) { css.textContent = ''; bar.innerHTML = ''; return; }
+  css.textContent = `[data-issue~="${I.n}"]{outline:3px dashed var(--new); outline-offset:5px;
+      border-radius:var(--radius); position:relative; z-index:3}
+    [data-issue~="${I.n}"]::before{content:"#${I.n}"; position:absolute; top:-11px; right:10px; z-index:7;
+      background:var(--new); color:#fff; font-family:var(--font-ui); font-size:10px; font-weight:700;
+      padding:1px 7px; border-radius:3px; white-space:nowrap; pointer-events:none}`;
+  const achou = !!document.querySelector('[data-issue~="' + I.n + '"]');
+  bar.innerHTML = `<div class="iss-bar">
+    <span class="num">#${I.n}</span> <b>${I.t}</b>
+    ${achou ? '' : '<span class="aviso">a proposta não aparece neste recorte — use o seletor de novo</span>'}
+    <a href="${GITLAB}${I.n}" target="_blank" rel="noopener">ver no GitLab ↗</a>
+    <button class="fechar" onclick="verIssue('')">Limpar destaque</button>
+  </div>`;
+}
+function montarSelIss(){
+  document.getElementById('selIss').innerHTML =
+    '<option value="">Destacar a proposta de uma issue…</option>' +
+    ISSUES.map(i => `<option value="${i.n}">#${i.n} — ${i.t}</option>`).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════════
    RENDER
    ══════════════════════════════════════════════════════════════════ */
 function render(){
@@ -2669,8 +2760,10 @@ function render(){
       <span>Versão RENAPEM — dezembro de 2026</span>
     </div>`;
   renderModal();
+  pintarIssue();
 }
 
+montarSelIss();
 lerHash();
 </script>
 </body>

@@ -98,7 +98,24 @@ janela e o 👁 de todos os estudantes — sem erro de JavaScript, sem "NaN", se
 e sem tabela rolando na horizontal em 1366 px. Os cartões de matrícula fecham (rede = elegível +
 pendência + indefinida + não elegível) em todos os recortes.
 
-## 7. Publicar
+## 7. Seletor de issues
+
+Na faixa preta do topo há um seletor com as **21 issues** levadas ao board
+(`nees/pe-de-meia/pdm-portal-usuario-api`, #440 a #460). Escolher uma issue:
+
+1. leva à tela onde aquela proposta aparece, já com o filtro que a evidencia;
+2. destaca na tela os elementos daquela proposta, com o número da issue na etiqueta;
+3. abre uma faixa roxa com o título da issue, o link para o GitLab e "Limpar destaque".
+
+Serve para apresentar a proposta item a item, e para quem abrir uma issue entender na tela o que ela
+propõe. Trocar de tela pelo menu limpa o destaque.
+
+**Como ligar um elemento a uma issue:** `data-issue="440"` no elemento (vários números separados por
+espaço, quando o mesmo componente atende a mais de uma issue). A lista das issues está na constante
+`ISSUES`, no fim do arquivo, com a tela de destino de cada uma. Conferido: as 21 encontram pelo menos
+um elemento na tela para onde levam.
+
+## 8. Publicar
 
 Projeto próprio no Cloudflare Pages, com **nome não adivinhável** (os dois links antigos foram
 excluídos em 26/11). O nome do projeto é o endereço, então o sufixo aleatório é o que mantém a URL
