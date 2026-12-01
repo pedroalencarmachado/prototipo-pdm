@@ -100,9 +100,24 @@ pendência + indefinida + não elegível) em todos os recortes.
 
 ## 7. Publicar
 
-Não há projeto no Cloudflare para esta versão (os dois antigos foram excluídos). Para criar:
+Projeto próprio no Cloudflare Pages, com **nome não adivinhável** (os dois links antigos foram
+excluídos em 26/11). O nome do projeto é o endereço, então o sufixo aleatório é o que mantém a URL
+difícil de encontrar:
 
 ```powershell
-cd $env:TEMP; npx --yes wrangler pages project create prototipo-pdm-renapem --production-branch=production
-cd $env:TEMP; npx --yes wrangler pages deploy "C:\dev\prototipo-pdm\deploy-renapem" --project-name=prototipo-pdm-renapem --branch=production
+cd $env:TEMP; npx --yes wrangler pages project create pdm-oficina-a2049308 --production-branch=production
+cd $env:TEMP; npx --yes wrangler pages deploy "C:\dev\prototipo-pdm\deploy-renapem" --project-name=pdm-oficina-a2049308 --branch=production
+```
+
+Endereço: **https://pdm-oficina-a2049308.pages.dev**
+
+O `_headers` da pasta traz `X-Robots-Tag: noindex, nofollow, noarchive`, então o link não entra em
+buscador. Mas **URL difícil não é controle de acesso**: quem recebe o endereço entra e pode repassar.
+Para restringir de verdade, o caminho é o Cloudflare Access, com login por código de e-mail — passo a
+passo na seção 11 do `LEIA-ME.md`.
+
+Conferir depois de publicar:
+
+```powershell
+(Invoke-WebRequest -UseBasicParsing "https://pdm-oficina-a2049308.pages.dev").Content -match "Vers.o RENAPEM" | Out-Null; $Matches[0]
 ```
